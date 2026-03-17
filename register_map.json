@@ -1,0 +1,32 @@
+[
+  {
+    "name": "vendor_id",
+    "offset": 0,
+    "length": 2,
+    "type": "hex"
+  },
+  {
+    "name": "temperature",
+    "offset": 2,
+    "length": 2,
+    "type": "uint16"
+  },
+  {
+    "name": "voltage",
+    "offset": 4,
+    "length": 2,
+    "type": "uint16"
+  },
+  {
+    "name": "status_flags",
+    "offset": 6,
+    "length": 1,
+    "type": "hex"
+  },
+  {
+    "name": "module_type",
+    "offset": 7,
+    "length": 1,
+    "type": "uint8"
+  }
+]

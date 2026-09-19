@@ -1,36 +1,45 @@
-# Hex Data Parser and Register Viewer
+# Hex Data Parser & Register Viewer
 
-## Overview
-This project reads raw hexadecimal byte data from a text file, maps byte ranges to named register fields, and converts the data into human-readable values.
+A small Python tool that decodes a raw byte stream against a register map and prints the result as named, typed fields — the kind of step you'd reach for when inspecting a memory dump or a captured register readout without wiring up a full debugger.
 
-## Features
-- Parses raw hexadecimal byte streams
-- Uses a JSON register map with offsets, lengths, and field types
-- Supports hex, uint8, and uint16 field decoding
-- Prints a readable register table
-- Exports parsed output to JSON
+## What it does
 
-## Why I built it
-I wanted a project that is closer to low-level systems and hardware data handling. This tool takes raw byte-oriented input and translates it into structured information, which is useful for inspection, troubleshooting, and validation.
+Given a byte stream and a JSON register map (name, offset, length, type per field), it decodes each field and produces both a readable table and a JSON export.
+
+```
+$ python parser.py
+
+Parsed Register Fields
+------------------------------------------------------------------------
+Name                 Offset Length       Type                Value
+------------------------------------------------------------------------
+vendor_id                 0      2        hex                    ABCD
+temperature                2      2     uint16                      30
+voltage                    4      2     uint16                    4000
+status_flags               6      1        hex                      05
+module_type                7      1      uint8                       2
+
+Exported parsed output to parsed_output.json
+```
+
+## Design
+
+The field layout lives entirely in `register_map.json` — the parser has no hardcoded knowledge of what fields exist. Each entry declares a `name`, `offset`, `length`, and `type`; `parse_field()` slices the byte stream by offset/length and decodes it according to type (`hex`, `uint8`, `uint16`). Adding, removing, or reordering fields means editing the map, not the code, and out-of-range or malformed fields fail with a specific error naming the field rather than a raw slicing exception.
 
 ## Files
-- `parser.py` - parsing and output logic
-- `register_map.json` - field definitions
-- `sample_hex.txt` - sample raw input
-- `parsed_output.json` - generated output after running the parser
 
-## How to run
-Use:
+| File | Purpose |
+|---|---|
+| `parser.py` | byte loading, field decoding, table printing, JSON export |
+| `register_map.json` | field schema (offset/length/type per field) |
+| `sample_hex.txt` | example raw byte stream |
 
+## Run it
+
+```
 python parser.py
+```
 
-## Example
-Input:
-AB CD 00 1E 0F A0 05 02
+## Why I built it
 
-Output fields:
-- vendor_id = ABCD
-- temperature = 30
-- voltage = 4000
-- status_flags = 05
-- module_type = 2
+I wanted something closer to low-level/hardware data handling than a typical scripting exercise — this is the shape of tool that's actually useful when you're staring at a register dump and need it translated into something you can reason about.
